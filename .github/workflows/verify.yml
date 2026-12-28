@@ -1,0 +1,22 @@
+name: Vault Rush verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.10.4'
+      - run: npm ci
+      - run: dart format --output=none --set-exit-if-changed src
+      - run: dart analyze src
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
